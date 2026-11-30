@@ -2,6 +2,8 @@
 
 include tcd.mk
 
+neo ?= false
+
 GCC = g++
 
 ifeq ($(debug), true)
@@ -12,7 +14,15 @@ endif
 
 LDFLAGS = -pthread
 
-SRCS = $(wildcard *.cpp) $(wildcard codec2/*.cpp) $(wildcard imbe_vocoder/*.cpp) $(wildcard mbe/*.cpp)
+ifeq ($(neo), true)
+# optional mbelib-neo vocoders (installed library and headers, see README);
+# they replace the built-in ones, which share their function names
+CFLAGS += -DUSE_MBELIB_NEO
+LDFLAGS += -lmbe-neo -lm
+SRCS = $(wildcard *.cpp) $(wildcard codec2/*.cpp)
+else
+SRCS = $(filter-out NeoVocoders.cpp,$(wildcard *.cpp)) $(wildcard codec2/*.cpp) $(wildcard imbe_vocoder/*.cpp) $(wildcard mbe/*.cpp)
+endif
 OBJS = $(SRCS:.cpp=.o)
 DEPS = $(SRCS:.cpp=.d)
 EXE = tcd

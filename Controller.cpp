@@ -83,6 +83,10 @@ bool CController::InitVocoders()
 	ambe_out_num = calcNumerator(g_Conf.GetGain(EGainType::dmrout));
 	dstar_in_num = calcNumerator(g_Conf.GetGain(EGainType::dstarin));
 	dstar_out_num = calcNumerator(g_Conf.GetGain(EGainType::dstarout));
+#ifdef USE_MBELIB_NEO
+	if (neo.Init(modules))
+		return true;
+#endif
 	return false;
 }
 
@@ -252,10 +256,18 @@ void CController::AudiotoAMBE(std::shared_ptr<CTranscoderPacket> packet)
 		int16_t tmp[160];
 		for(int i = 0; i < 160; ++i)
 			tmp[i] = int16_t((p[i] * dstar_in_num) >> 8);
+#ifdef USE_MBELIB_NEO
+		neo.EncodeDStar(packet->GetModule(), packet->GetStreamId(), tmp, ambe);
+#else
 		ambevocoder.encode_2400x1200(tmp, ambe);
+#endif
 	}
 	else
+#ifdef USE_MBELIB_NEO
+		neo.EncodeDStar(packet->GetModule(), packet->GetStreamId(), p, ambe);
+#else
 		ambevocoder.encode_2400x1200((int16_t *)p, ambe);
+#endif
 
 	packet->SetDStarData(ambe);
 
@@ -269,7 +281,11 @@ void CController::AMBEtoAudio(std::shared_ptr<CTranscoderPacket> packet)
 {
 	int16_t tmp[160];
 	uint8_t ambe[9];
+#ifdef USE_MBELIB_NEO
+	neo.DecodeDStar(packet->GetModule(), packet->GetStreamId(), packet->GetDStarData(), tmp);
+#else
 	ambevocoder.decode_2400x1200(tmp, (uint8_t *)packet->GetDStarData());
+#endif
 	if (dstar_out_num != 256)
 	{
 		for (int i=0; i<160; i++)
@@ -315,10 +331,18 @@ void CController::AudiotoAMBE2(std::shared_ptr<CTranscoderPacket> packet)
 		int16_t tmp[160];
 		for(int i = 0; i < 160; ++i)
 			tmp[i] = int16_t((p[i] * ambe_in_num) >> 8);
+#ifdef USE_MBELIB_NEO
+		neo.EncodeDMR(packet->GetModule(), packet->GetStreamId(), tmp, ambe);
+#else
 		ambevocoder.encode_2450x1150(tmp, ambe);
+#endif
 	}
 	else
+#ifdef USE_MBELIB_NEO
+		neo.EncodeDMR(packet->GetModule(), packet->GetStreamId(), p, ambe);
+#else
 		ambevocoder.encode_2450x1150((int16_t *)p, ambe);
+#endif
 
 	packet->SetDMRData(ambe);
 
@@ -332,7 +356,11 @@ void CController::AMBE2toAudio(std::shared_ptr<CTranscoderPacket> packet)
 {
 	int16_t tmp[160];
 	uint8_t ambe[9];
+#ifdef USE_MBELIB_NEO
+	neo.DecodeDMR(packet->GetModule(), packet->GetStreamId(), packet->GetDMRData(), tmp);
+#else
 	ambevocoder.decode_2450x1150(tmp, (uint8_t *)packet->GetDMRData());
+#endif
 	if (ambe_out_num != 256)
 	{
 		for (int i=0; i<160; i++)
@@ -372,7 +400,11 @@ void CController::AudiotoIMBE(std::shared_ptr<CTranscoderPacket> packet)
 {
 	uint8_t imbe[11];
 
+#ifdef USE_MBELIB_NEO
+	neo.EncodeIMBE(packet->GetModule(), packet->GetStreamId(), packet->GetAudioSamples(), imbe);
+#else
 	p25vocoder.encode_4400((int16_t *)packet->GetAudioSamples(), imbe);
+#endif
 	packet->SetP25Data(imbe);
 	// we might be all done...
 	send_mux.lock();
@@ -383,7 +415,11 @@ void CController::AudiotoIMBE(std::shared_ptr<CTranscoderPacket> packet)
 void CController::IMBEtoAudio(std::shared_ptr<CTranscoderPacket> packet)
 {
 	int16_t tmp[160] = { 0 };
+#ifdef USE_MBELIB_NEO
+	neo.DecodeIMBE(packet->GetModule(), packet->GetStreamId(), packet->GetP25Data(), tmp);
+#else
 	p25vocoder.decode_4400(tmp, (uint8_t*)packet->GetP25Data());
+#endif
 	packet->SetAudioSamples(tmp, false);
 	ambe_queue.push(packet);
 	codec2_queue.push(packet);
