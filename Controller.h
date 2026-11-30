@@ -27,7 +27,11 @@
 #include "PacketQueue.h"
 #include "codec2.h"
 #include "TCSocket.h"
+#ifdef USE_MBELIB_NEO
+#include "NeoVocoders.h"
+#else
 #include "mbe/mbevocoder.h"
+#endif
 
 class CController
 {
@@ -54,8 +58,12 @@ protected:
 	CPacketQueue usrp_queue;
 	std::mutex send_mux;
 	int32_t dstar_in_num, dstar_out_num, ambe_in_num, ambe_out_num, usrp_rx_num, usrp_tx_num;
+#ifdef USE_MBELIB_NEO
+	CNeoVocoders neo;
+#else
 	imbe_vocoder p25vocoder;
 	MBEVocoder ambevocoder;
+#endif
 
 	int32_t calcNumerator(int32_t db) const;
 

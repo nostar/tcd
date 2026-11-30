@@ -46,6 +46,22 @@ Use your favorite text editor to edit the following files:
 
 This transcoder is all software with no external library requirements, and no hardware requirements. Since there are no hardware based module restrictions, all 26 modules can be transcoded.
 
+### Optional: mbelib-neo vocoders
+
+Setting `neo = true` in *tcd.mk* replaces the built-in D-Star, DMR/YSF/NXDN and P25 vocoders with the [mbelib-neo](https://github.com/arancormonk/mbelib-neo) library (GPL-2.0-or-later). Each transcoded module then has its own encoder and decoder state, so simultaneous streams on different modules do not affect each other, and the vocoders need much less CPU. The default build is unchanged and still has no external requirements.
+
+The library has to be installed first, for example:
+
+```bash
+git clone https://github.com/arancormonk/mbelib-neo.git
+cd mbelib-neo
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
+cmake --build build
+sudo cmake --install build
+```
+
+When the gains in *tcd.ini* were chosen for a DVSI device, start the D-Star gains at 0 dB with mbelib-neo.
+
 ## Installing *tcd* when the transcoder is local
 
 It is easiest to install and uninstall *tcd* using the ./radmin scripts in your urfd repo. If you want to do this manually:
