@@ -54,8 +54,7 @@ protected:
 	CPacketQueue usrp_queue;
 	std::mutex send_mux;
 	int32_t dstar_in_num, dstar_out_num, ambe_in_num, ambe_out_num, usrp_rx_num, usrp_tx_num;
-	imbe_vocoder p25vocoder;
-	MBEVocoder ambevocoder;
+	MBEVocoder mbevocoder;
 
 	int32_t calcNumerator(int32_t db) const;
 

@@ -1,27 +1,31 @@
 #Copyright (C) 2021 by Thomas A. Early, N7TAE
 
 include tcd.mk
-
-GCC = g++
+CC  = gcc
+CXX = g++
 
 ifeq ($(debug), true)
-CFLAGS = -ggdb3 -W -Werror -Icodec2 -MMD -MD -std=c++17
+CXXFLAGS = -ggdb3 -W -Werror -Icodec2 -MMD -MD -std=c++17
 else
-CFLAGS = -W -Werror -Icodec2 -MMD -MD -std=c++17
+CXXFLAGS = -W -Werror -Icodec2 -MMD -MD -std=c++17
 endif
 
 LDFLAGS = -pthread
 
-SRCS = $(wildcard *.cpp) $(wildcard codec2/*.cpp) $(wildcard imbe_vocoder/*.cpp) $(wildcard mbe/*.cpp)
-OBJS = $(SRCS:.cpp=.o)
-DEPS = $(SRCS:.cpp=.d)
+SRCS = $(wildcard *.cpp) $(wildcard codec2/*.cpp) $(wildcard mbe/*.cpp) $(wildcard mbe/imbe/*.cpp) $(wildcard mbe/ambe2/*.cpp)
+CSRCS = $(wildcard mbe/ambe/*.c)
+OBJS = $(SRCS:.cpp=.o) $(CSRCS:.c=.o)
+DEPS = $(SRCS:.cpp=.d) $(CSRCS:.c=.d)
 EXE = tcd
 
 $(EXE) : $(OBJS)
-	$(GCC) $(OBJS) $(LDFLAGS) -o $@
+	$(CXX) $(OBJS) $(LDFLAGS) -o $@
 
 %.o : %.cpp
-	$(GCC) $(CFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+%.o : %.c
+	$(CC) -c $< -o $@
 
 clean :
 	$(RM) $(EXE) $(OBJS) $(DEPS)

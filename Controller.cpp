@@ -252,10 +252,10 @@ void CController::AudiotoAMBE(std::shared_ptr<CTranscoderPacket> packet)
 		int16_t tmp[160];
 		for(int i = 0; i < 160; ++i)
 			tmp[i] = int16_t((p[i] * dstar_in_num) >> 8);
-		ambevocoder.encode_2400x1200(tmp, ambe);
+		mbevocoder.encode_2400x1200(tmp, ambe);
 	}
 	else
-		ambevocoder.encode_2400x1200((int16_t *)p, ambe);
+		mbevocoder.encode_2400x1200((int16_t *)p, ambe);
 
 	packet->SetDStarData(ambe);
 
@@ -269,7 +269,7 @@ void CController::AMBEtoAudio(std::shared_ptr<CTranscoderPacket> packet)
 {
 	int16_t tmp[160];
 	uint8_t ambe[9];
-	ambevocoder.decode_2400x1200(tmp, (uint8_t *)packet->GetDStarData());
+	mbevocoder.decode_2400x1200(tmp, (uint8_t *)packet->GetDStarData());
 	if (dstar_out_num != 256)
 	{
 		for (int i=0; i<160; i++)
@@ -315,10 +315,10 @@ void CController::AudiotoAMBE2(std::shared_ptr<CTranscoderPacket> packet)
 		int16_t tmp[160];
 		for(int i = 0; i < 160; ++i)
 			tmp[i] = int16_t((p[i] * ambe_in_num) >> 8);
-		ambevocoder.encode_2450x1150(tmp, ambe);
+		mbevocoder.encode_2450x1150(tmp, ambe);
 	}
 	else
-		ambevocoder.encode_2450x1150((int16_t *)p, ambe);
+		mbevocoder.encode_2450x1150((int16_t *)p, ambe);
 
 	packet->SetDMRData(ambe);
 
@@ -332,7 +332,7 @@ void CController::AMBE2toAudio(std::shared_ptr<CTranscoderPacket> packet)
 {
 	int16_t tmp[160];
 	uint8_t ambe[9];
-	ambevocoder.decode_2450x1150(tmp, (uint8_t *)packet->GetDMRData());
+	mbevocoder.decode_2450x1150(tmp, (uint8_t *)packet->GetDMRData());
 	if (ambe_out_num != 256)
 	{
 		for (int i=0; i<160; i++)
@@ -372,7 +372,7 @@ void CController::AudiotoIMBE(std::shared_ptr<CTranscoderPacket> packet)
 {
 	uint8_t imbe[11];
 
-	p25vocoder.encode_4400((int16_t *)packet->GetAudioSamples(), imbe);
+	mbevocoder.encode_4400((int16_t *)packet->GetAudioSamples(), imbe);
 	packet->SetP25Data(imbe);
 	// we might be all done...
 	send_mux.lock();
@@ -383,7 +383,7 @@ void CController::AudiotoIMBE(std::shared_ptr<CTranscoderPacket> packet)
 void CController::IMBEtoAudio(std::shared_ptr<CTranscoderPacket> packet)
 {
 	int16_t tmp[160] = { 0 };
-	p25vocoder.decode_4400(tmp, (uint8_t*)packet->GetP25Data());
+	mbevocoder.decode_4400(tmp, (uint8_t*)packet->GetP25Data());
 	packet->SetAudioSamples(tmp, false);
 	ambe_queue.push(packet);
 	codec2_queue.push(packet);
